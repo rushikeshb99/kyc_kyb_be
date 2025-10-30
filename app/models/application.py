@@ -1,6 +1,6 @@
 from app.extensions import db
 from app.utils.database_helpers import BaseModel
-from app.enums.application_enums import UserType, ApplicationStatus, RiskLevel, DocumentType
+from app.enums.application_enums import UserType, ApplicationStatus, RiskLevel
 from sqlalchemy import Enum as SQLEnum
 
 class Application(BaseModel):
@@ -65,14 +65,11 @@ class Application(BaseModel):
         """
         Get list of documents needed based on application type
         """
-        if self.application_type == UserType.INDIVIDUAL:
-            return [DocumentType.PASSPORT, DocumentType.UTILITY_BILL]
-        else:  # BUSINESS
-            return [
-                DocumentType.BUSINESS_REGISTRATION,
-                DocumentType.TAX_CERTIFICATE,
-                DocumentType.BENEFICIAL_OWNERSHIP
-            ]
+        # Currently open-ended: do not enforce specific required document types.
+        # Returning an empty list means submission will not be blocked due to
+        # missing hard-coded document types. If you want to enforce required
+        # documents later, return a list of strings (e.g. ['passport', 'utility_bill']).
+        return []
     
     def to_dict(self):
         """

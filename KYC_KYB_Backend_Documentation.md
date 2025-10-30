@@ -149,6 +149,18 @@ kyc/
 # File Information:
 - application_id (Foreign Key)
 - document_type (PASSPORT, UTILITY_BILL, BUSINESS_REGISTRATION, etc.)
+Note: document types are now open-ended strings. The backend accepts any `document_type` value provided by the frontend (for example: `passport`, `proof_of_address`, `incorporation_certificate`).
+When uploading, send `document_type` as a string in the form data. Example:
+
+  -F "document_type=passport" \
+
+The upload endpoint also accepts the application id in the URL: `/api/documents/upload/<application_id>`.
+
+To discover which document types are considered "required" for an application, use the new endpoint:
+
+GET /api/applications/<application_id>/required-documents
+
+This reads the required document list from application config (`REQUIRED_DOCUMENTS`) and returns a JSON array of strings.
 - status (UPLOADED, PROCESSING, VERIFIED, REJECTED)
 - original_filename, stored_filename, file_path
 - file_size, mime_type
@@ -433,64 +445,5 @@ curl -X POST http://localhost:5000/api/documents/upload \
   -F "document_type=passport" \
   -F "file=@passport.pdf"
 ```
-
----
-
-## Interview Talking Points
-
-### Technical Architecture
-
-- **Flask Application Factory Pattern** - Modular, testable design
-- **SQLAlchemy ORM** - Database abstraction with relationships
-- **Blueprint Architecture** - Organized API endpoints
-- **Database Migrations** - Version-controlled schema changes
-
-### Business Logic
-
-- **KYC/KYB Compliance** - Understanding of regulatory requirements
-- **Document Verification Workflow** - File upload, validation, processing
-- **Admin Review Process** - Approval/rejection workflow with audit trails
-- **Risk Assessment** - Risk level categorization for compliance
-
-### Security Considerations
-
-- **Password Security** - Proper hashing and validation
-- **File Upload Security** - Type validation, secure storage
-- **Data Validation** - Input sanitization and validation
-- **Audit Logging** - Compliance tracking
-
-### Scalability Considerations
-
-- **Database Design** - Normalized schema with proper relationships
-- **File Storage** - Ready for cloud storage integration
-- **External Integrations** - VerificationCheck model for third-party services
-- **Configuration Management** - Environment-based configuration
-
----
-
-## Future Enhancements
-
-### Immediate Improvements
-
-- **JWT Authentication** - Token-based authentication
-- **Email Verification** - Account activation via email
-- **File Compression** - Optimize storage usage
-- **API Rate Limiting** - Prevent abuse
-
-### Advanced Features
-
-- **AI Document Processing** - OCR and data extraction
-- **External Verification APIs** - Jumio, Onfido integration
-- **Notification System** - Email/SMS notifications
-- **Reporting Dashboard** - Advanced analytics
-- **Multi-tenancy** - Support multiple organizations
-
-### Production Readiness
-
-- **Docker Containerization** - Easy deployment
-- **PostgreSQL Migration** - Production database
-- **Redis Caching** - Performance optimization
-- **Load Balancing** - Horizontal scaling
-- **Monitoring & Logging** - Production monitoring
 
 ---

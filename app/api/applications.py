@@ -1,4 +1,4 @@
-from flask import request, jsonify
+from flask import request, jsonify, current_app
 from app.api import applications_bp
 from app.extensions import db
 from app.models.user import User
@@ -147,14 +147,15 @@ def submit_application(application_id):
             return {'error': 'Profile information is required'}, 400
         
         # check if req docs are uploaded
-        required_docs = application.get_required_documents()
+        # Read required documents from application config (open to change)
+        required_docs = current_app.config.get('REQUIRED_DOCUMENTS', {}).get(application.application_type.value, [])
         uploaded_doc_types = [doc.document_type for doc in application.documents]
         missing_docs = [doc_type for doc_type in required_docs if doc_type not in uploaded_doc_types]
-        
+
         if missing_docs:
             return {
                 'error': 'Missing required documents',
-                'missing_documents': [doc.value for doc in missing_docs]
+                'missing_documents': missing_docs
             }, 400
         
         # submit application
@@ -203,3 +204,24 @@ def get_complete_application(application_id):
         
     except Exception as e:
         return {'error': f'Failed to get complete application: {str(e)}'}, 500
+
+@applications_bp.route('/<application_id>/required-documents', methods=['GET'])
+def get_required_documents(application_id):
+    """
+    Return the list of required document type strings for the given application
+    GET /api/applications/<application_id>/required-documents
+    Reads the list from application config `REQUIRED_DOCUMENTS`.
+    """
+    try:
+        application = Application.query.get(application_id)
+        if not application:
+            return {'error': 'Application not found'}, 404
+
+        required_docs = current_app.config.get('REQUIRED_DOCUMENTS', {}).get(application.application_type.value, [])
+
+        return {
+            'status': 'success',
+            'required_documents': required_docs
+        }, 200
+    except Exception as e:
+        return {'error': f'Failed to get required documents: {str(e)}'}, 500

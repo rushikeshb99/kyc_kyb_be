@@ -1,6 +1,6 @@
 from app.extensions import db
 from app.utils.database_helpers import BaseModel
-from app.enums.application_enums import DocumentType, DocumentStatus
+from app.enums.application_enums import DocumentStatus
 from sqlalchemy import Enum as SQLEnum
 
 class Document(BaseModel):
@@ -14,7 +14,8 @@ class Document(BaseModel):
     application_id = db.Column(db.String(36), db.ForeignKey('applications.id'), nullable=False)
     
     # Document Information
-    document_type = db.Column(SQLEnum(DocumentType), nullable=False)
+    # Keep document type open-ended as a plain string to allow frontend-defined types
+    document_type = db.Column(db.String(100), nullable=False)
     status = db.Column(SQLEnum(DocumentStatus), default=DocumentStatus.UPLOADED, nullable=False)
     
     # File Information
@@ -45,7 +46,7 @@ class Document(BaseModel):
     def to_dict(self):
         return {
             'id': self.id,
-            'document_type': self.document_type.value,
+            'document_type': self.document_type,
             'status': self.status.value,
             'original_filename': self.original_filename,
             'file_size_mb': self.get_file_size_mb(),
@@ -55,4 +56,4 @@ class Document(BaseModel):
         }
     
     def __repr__(self):
-        return f'<Document {self.document_type.value} - {self.original_filename}>'
+        return f'<Document {self.document_type} - {self.original_filename}>'

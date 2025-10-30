@@ -18,3 +18,9 @@ class Config():
     # upload settings
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024 # 16mb max file size
     UPLOAD_FOLDER = os.environ.get('UPLOAD_FOLDER') or 'uploads'
+    # Required documents configuration by application type
+    # Example: {'individual': ['passport', 'proof_of_address'], 'business': ['incorporation_certificate']}
+    REQUIRED_DOCUMENTS = {
+        'individual': [],
+        'business': []
+    }

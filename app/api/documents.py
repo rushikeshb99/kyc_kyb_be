@@ -3,7 +3,7 @@ from app.api import documents_bp
 from app.extensions import db
 from app.models.application import Application
 from app.models.document import Document
-from app.enums.application_enums import DocumentType, DocumentStatus
+from app.enums.application_enums import DocumentStatus
 from werkzeug.utils import secure_filename
 import os
 import uuid
@@ -23,13 +23,14 @@ def get_file_size(file_path):
 
 
 @documents_bp.route('/upload', methods=['POST'])
-def upload_document():
+@documents_bp.route('/upload/<application_id>', methods=['POST'])
+def upload_document(application_id=None):
     """
     Upload a document for an application
-    POST /api/documents/upload
-    
-    Form data:
-    - application_id: UUID of the application
+    POST /api/documents/upload            (application_id in form data)
+    POST /api/documents/upload/<id>       (application_id in URL)
+
+    Accepts multipart/form-data with:
     - document_type: Type of document (passport, utility_bill, etc.)
     - file: The actual file
     """
@@ -38,7 +39,9 @@ def upload_document():
             return { 'error': 'No file provided' }, 400
         
         file = request.files['file']
-        application_id = request.form.get('application_id')
+        # Allow application_id to be provided either in the URL or in form data
+        if not application_id:
+            application_id = request.form.get('application_id')
         document_type = request.form.get('document_type')
 
         if not application_id or not document_type:
@@ -54,11 +57,9 @@ def upload_document():
                 'error': f'File type not allowed. Allowed types: {", ".join(ALLOWED_EXTENSIONS)}'
             }, 400
         
-        # validate document type
-        try:
-            doc_type = DocumentType(document_type)
-        except ValueError:
-            return {'error': 'Invalid document_type'}, 400
+        # Accept any document_type string from the frontend (open-ended)
+        # Do not enforce enum validation here so users can upload custom types.
+        doc_type = document_type
         
         # checking if application exists
         application = Application.query.get(application_id)
